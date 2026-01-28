@@ -1,24 +1,21 @@
 import streamlit as st
-import sounddevice as sd
 import numpy as np
+import soundfile as sf
 from sklearn.neighbors import KNeighborsClassifier
 
 st.title("AI-Based Noise Level Classifier")
 
-duration = st.slider("Recording Duration (seconds)", 1, 5, 3)
-sample_rate = 44100
+uploaded_file = st.file_uploader("Upload an audio file (.wav)", type=["wav"])
 
-if st.button("🎤 Record Audio"):
-    st.write("Recording...")
-    audio = sd.rec(int(duration * sample_rate),
-                   samplerate=sample_rate,
-                   channels=1,
-                   dtype='float64')
-    sd.wait()
-    st.success("Recording Finished")
+if uploaded_file is not None:
+    audio, sample_rate = sf.read(uploaded_file)
+
+    if audio.ndim > 1:
+        audio = audio[:, 0]  # convert to mono
 
     rms = np.sqrt(np.mean(audio**2))
     loudness = rms * 1000
+
     st.write("Loudness Value:", loudness)
 
     # Training data
@@ -33,5 +30,6 @@ if st.button("🎤 Record Audio"):
 
     st.subheader("Noise Level:")
     st.success(labels[prediction[0]])
+
 
 
